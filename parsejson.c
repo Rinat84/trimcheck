@@ -1,6 +1,4 @@
 /*
- * parsejson.c
- *
  * Minimal JSON writer/parser for the continuation file
  * (trimcheck-cont.json): one flat object with string, integer and
  * hex string fields. Included from trimcheck.c; relies on its
@@ -8,7 +6,7 @@
  */
 
  /* Serialize the continuation data to a single-line JSON object. */
-#ifdef DZAT_DETECT
+#ifdef DZAT_DETECTION
 static VOID saveJson(const WCHAR *path, const WCHAR *ntDrivePath, ULONGLONG offset, const BYTE *rnd, SIZE_T rndSize, TrimReadBehavior behavior) {
 #else
 static VOID saveJson(const WCHAR * path, const WCHAR * ntDrivePath, ULONGLONG offset, const BYTE * rnd, SIZE_T rndSize) {
@@ -49,7 +47,7 @@ static VOID saveJson(const WCHAR * path, const WCHAR * ntDrivePath, ULONGLONG of
   for (i = 0; i < rndSize; i++) {
     writeBuf(hFile, (const BYTE *)buf, sprintf(buf, "%02X", rnd[i]));
   }
-#ifdef DZAT_DETECT
+#ifdef DZAT_DETECTION
   writeBuf(hFile, (const BYTE *)buf, sprintf(buf, "\",\"behavior\":%d}\n", (int)behavior));
 #else
   writeBuf(hFile, (const BYTE *)buf, sprintf(buf, "\"}\n"));
