@@ -14,10 +14,10 @@ static VOID saveJson(const WCHAR * path, const WCHAR * ntDrivePath, ULONGLONG of
   const WCHAR *p;
   HANDLE hFile;
   SIZE_T i;
-  CHAR buf[32];
+  CHAR buf[64];
 
   hFile = CreateFile(path, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_DELETE, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-  if ((hFile == INVALID_HANDLE_VALUE)) diefmt(L"Cannot open file %s for writing", SAVEFILENAME);
+  if ((hFile == INVALID_HANDLE_VALUE)) die(L"Cannot open file %s for writing", SAVEFILENAME);
 
   writeBuf(hFile, (const BYTE *)buf, sprintf(buf, "{\"ntDrivePath\":\""));
   for (p = ntDrivePath; *p; p++) {
@@ -44,9 +44,7 @@ static VOID saveJson(const WCHAR * path, const WCHAR * ntDrivePath, ULONGLONG of
     }
   }
   writeBuf(hFile, (const BYTE *)buf, sprintf(buf, "\",\"offset\":%I64u,\"rndBuffer\":\"", offset));
-  for (i = 0; i < rndSize; i++) {
-    writeBuf(hFile, (const BYTE *)buf, sprintf(buf, "%02X", rnd[i]));
-  }
+  for (i = 0; i < rndSize; i++) writeBuf(hFile, (const BYTE *)buf, sprintf(buf, "%02X", rnd[i]));
 #ifdef DZAT_DETECTION
   writeBuf(hFile, (const BYTE *)buf, sprintf(buf, "\",\"behavior\":%d}\n", (int)behavior));
 #else
