@@ -11,8 +11,8 @@
 #define _CRT_SECURE_NO_WARNINGS
 #define WINVER 0x0601
 
-#define BITLOCKER_SUPPORT
-#define DZAT_DETECT
+#define BITLOCKER_DETECTION
+#define DZAT_DETECTION
 
 #ifndef UNICODE
 #define UNICODE
@@ -32,11 +32,10 @@
 #define MB            (1024 * 1024)
 #define PADDINGSIZE_MB 32
 
-#define ENFORCE(expr, msg)   do { if (!(expr)) die(msg); } while (0)
 #define COLOR_RED    (FOREGROUND_RED   | FOREGROUND_INTENSITY)
 #define COLOR_GREEN  (FOREGROUND_GREEN | FOREGROUND_INTENSITY)
 
-#ifdef DZAT_DETECT
+#ifdef DZAT_DETECTION
 typedef enum {
   TRB_UNKNOWN = 0,  /* could not determine */
   TRB_NONDET = 1,  /* non-determinate read after TRIM */
@@ -53,7 +52,7 @@ typedef struct SaveData {
   ULONGLONG offset;
   BYTE *rndBuffer;
   SIZE_T rndSize;
-#ifdef DZAT_DETECT
+#ifdef DZAT_DETECTION
   TrimReadBehavior behavior;
 #endif
 } SaveData;
@@ -181,10 +180,10 @@ static VOID readln(VOID) {
   fgetws(line, 256, stdin);
 }
 
-#ifdef BITLOCKER_SUPPORT
+#ifdef BITLOCKER_DETECTION
 #include "bitlocker.c"
 #endif
-#ifdef DZAT_DETECT
+#ifdef DZAT_DETECTION
 #include "dzatdetect.c"
 #endif
 
@@ -246,7 +245,7 @@ static VOID create(VOID) {
   LONGLONG dataStartVCN, dataEndVCN, currentVCN, dataLCN;
   ULONGLONG offset;
   INT i;
-#ifdef DZAT_DETECT
+#ifdef DZAT_DETECTION
   TrimReadBehavior behavior;
   HANDLE hProbe;
 #endif
@@ -257,7 +256,7 @@ static VOID create(VOID) {
   driveName(pathBuf, drive, 16);
   wprintf(L"Press Enter to test drive %s...\n", drive);
   readln();
-#ifdef BITLOCKER_SUPPORT
+#ifdef BITLOCKER_DETECTION
   bitLockerGate();
 #endif
   wcscpy(drivePathBS, drive);
@@ -425,7 +424,7 @@ static VOID create(VOID) {
 
   wprintf(L"Data starts at offset %I64u on %s\n", offset, ntDrivePath);
 
-#ifdef DZAT_DETECT
+#ifdef DZAT_DETECTION
   wprintf(L"Querying drive TRIM read behavior (DRAT/RZAT/DLFEAT)...\n");
   behavior = TRB_UNKNOWN;
   hProbe = CreateFile(ntDrivePath, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
@@ -506,7 +505,7 @@ static VOID verify(VOID) {
   p = expectKey(end, "rndBuffer");
   p = parseHexValue(p, &sd.rndBuffer, &sd.rndSize);
 
-#ifdef DZAT_DETECT
+#ifdef DZAT_DETECTION
   sd.behavior = TRB_UNKNOWN;
   p = skipWs(p);
   if (*p == ',') {
@@ -552,7 +551,7 @@ static VOID verify(VOID) {
     wprintColor(COLOR_GREEN, L"CONCLUSION: TRIM appears to be WORKING!\n");
     DeleteFile(SAVEFILENAME);
 
-  #ifdef DZAT_DETECT
+  #ifdef DZAT_DETECTION
   } else if (memcmp(readBuffer, sd.rndBuffer, sd.rndSize) == 0) {
     wprintf(L"Data unchanged.\n\n");
     if (sd.behavior == TRB_RZAT || sd.behavior == TRB_FFAT) {
