@@ -1,5 +1,5 @@
 /*
- * bitloc_support.c
+ * bitlocker.c
  *
  * BitLocker detection. Compiled in only when BITLOCKER_SUPPORT is
  * defined (see trimcheck.c); uses the Shell property system, so it
