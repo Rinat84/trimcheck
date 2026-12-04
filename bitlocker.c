@@ -28,7 +28,7 @@ static INT getBitLockerStatus(WCHAR driveLetter, DWORD *outStatus) {
   hr = PSGetPropertyKeyFromName(L"System.Volume.BitLockerProtection", &pKey);
   if (FAILED(hr)) pKey = fallbackKey;
 
-  PropVariantInit(&prop);
+  memset(&prop, 0, sizeof(PROPVARIANT));
   hr = pDrive->lpVtbl->GetProperty(pDrive, &pKey, &prop);
   pDrive->lpVtbl->Release(pDrive);
   if (FAILED(hr)) return -1;
@@ -62,12 +62,11 @@ static BOOL bitLockerGate(VOID) {
   if (getBitLockerStatus(drive[0], &bitLockerStatus) == 0) {
     if (bitLockerStatus == 1 || bitLockerStatus == 3 || bitLockerStatus == 5) {
       CoUninitialize();
-      diefmt(L"Drive %s is encrypted with BitLocker. Thetest reads raw volume data, which is meaningless on anencrypted volume. Disable BitLocker(suspend is not enough - status 5 still means data is encrypted), then rerun this test.", drive);
+      die(L"Drive %s is encrypted with BitLocker. Thetest reads raw volume data, which is meaningless on anencrypted volume. Disable BitLocker(suspend is not enough - status 5 still means data is encrypted), then rerun this test.", drive);
     }
-    wprintf(L"Drive %s is not encrypted with BitLocker.\n", drive);
+    wprintf(L"  Drive %s is not encrypted with BitLocker.\n", drive);
   } else {
-    CoUninitialize();
-    diefmt(L"Could not query BitLocker status, continuing anyway.");
+    wprintf(L"Could not query BitLocker status, continuing anyway.\n");
   }
   CoUninitialize();
   return TRUE;
