@@ -1,7 +1,5 @@
-/*
- * bitlocker.c
- *
- * BitLocker detection. Compiled in only when BITLOCKER_SUPPORT is
+/* *
+ * BitLocker detection. Compiled in only when BITLOCKER_DETECTION is
  * defined (see trimcheck.c); uses the Shell property system, so it
  * pulls in SHELL32.dll and PROPSYS.dll.
  */
