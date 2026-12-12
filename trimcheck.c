@@ -298,7 +298,7 @@ static BOOL QueryingFilePaths(const HANDLE hFile, const WCHAR *drive) {
             print_system_message(COLOR_ERROR, GetLastError());
             break;
           }
-          if (i == 0 && pathBuf[5] != drive[1]) {
+          if (i == 0 && pathBuf[4] != drive[0]) {
             print_system_message(COLOR_ERROR, ERROR_SYMLINK_NOT_SUPPORTED);
             break;
           }
